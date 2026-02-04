@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IRONBRAND | The Portal</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollToPlugin.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300&family=Plus+Jakarta+Sans:wght@200;400;600&display=swap');
+
+        :root {
+            --bg-deep: #060606;
+            --text-primary: #f8f8f8;
+            --accent-gold: #c5a358;
+            --zinc-mute: #1a1a1a;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            background-color: var(--bg-deep);
+            color: var(--text-primary);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+            cursor: none; 
+        }
+
+        .luxury-serif {
+            font-family: 'Cormorant Garamond', serif;
+        }
+
+        .grain-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 999;
+            opacity: 0.04;
+            background-image: url("https://www.transparenttextures.com/patterns/stardust.png");
+        }
+
+        #custom-cursor {
+            position: fixed;
+            width: 12px;
+            height: 12px;
+            background: var(--accent-gold);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 1000;
+            transform: translate(-50%, -50%);
+            transition: width 0.3s ease, height 0.3s ease, opacity 0.3s ease, background 0.3s ease;
+        }
+
+        .cursor-hover #custom-cursor {
+            width: 40px;
+            height: 40px;
+            background: rgba(197, 163, 88, 0.1);
+            border: 1px solid var(--accent-gold);
+        }
+
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .section {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            padding: 8rem 4rem;
+        }
+
+        /* Video Reveal Container - Hero Section */
+        .video-reveal-container {
+            position: relative;
+            width: 100%;
+            height: 120vh;
+            overflow: hidden;
+            background: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 20;
+        }
+
+        .video-placeholder {
+            width: 80%;
+            max-width: calc(110vh * (720 / 946));
+            height: 95vh;
+            background: #0a0a0a;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(197, 163, 88, 0.15);
+            overflow: hidden;
+            box-shadow: 0 0 100px rgba(0,0,0,0.8);
+        }
+
+        .video-placeholder video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.7;
+            filter: brightness(0.8) contrast(1.1);
+        }
+
+        .video-content-overlay {
+            position: absolute;
+            z-index: 30;
+            text-align: center;
+            width: 100%;
+            pointer-events: none;
+        }
+
+        /* Gallery Item Styling - 1080x1472 Optimized */
+        .gallery-video-wrapper {
+            aspect-ratio: 1080 / 1472;
+            width: 100%;
+            background: #0d0d0d;
+            overflow: hidden;
+            position: relative;
+            border-left: 1px solid rgba(197, 163, 88, 0.2);
+        }
+
+        .gallery-video-wrapper video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .nav-link {
+            font-size: 11px;
+            letter-spacing: 0.4em;
+            text-transform: uppercase;
+            transition: all 0.4s ease;
+            opacity: 0.6;
+            cursor: pointer;
+        }
+
+        .nav-link:hover {
+            color: var(--accent-gold);
+            opacity: 1;
+            letter-spacing: 0.5em;
+        }
+
+        .cta-button {
+            border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.02);
+            backdrop-filter: blur(10px);
+            padding: 1.2rem 3.5rem;
+            font-size: 11px;
+            letter-spacing: 0.5em;
+            text-transform: uppercase;
+            transition: all 0.5s cubic-bezier(0.19, 1, 0.22, 1);
+            cursor: pointer;
+            pointer-events: auto;
+        }
+
+        .cta-button:hover {
+            background: var(--accent-gold);
+            color: #000;
+            border-color: var(--accent-gold);
+            transform: translateY(-3px);
+        }
+
+        .studio-card {
+            background: rgba(8, 8, 8, 0.95);
+            border-left: 1px solid var(--accent-gold);
+            backdrop-filter: blur(40px);
+            box-shadow: -20px 0 50px rgba(0,0,0,0.5);
+        }
+
+        .whatsapp-float {
+            position: fixed;
+            bottom: 40px;
+            right: 40px;
+            z-index: 1001;
+            width: 60px;
+            height: 60px;
+            background: rgba(8, 8, 8, 0.8);
+            border: 1px solid var(--accent-gold);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .whatsapp-float:hover {
+            background: var(--accent-gold);
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .whatsapp-float svg {
+            width: 28px;
+            height: 28px;
+            fill: var(--accent-gold);
+            transition: fill 0.4s ease;
+        }
+
+        .whatsapp-float:hover svg {
+            fill: #000;
+        }
+
+        .whatsapp-float::after {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            border: 1px solid var(--accent-gold);
+            border-radius: 50%;
+            animation: pulse-gold 2s infinite;
+            pointer-events: none;
+        }
+
+        @keyframes pulse-gold {
+            0% { transform: scale(1); opacity: 0.8; }
+            100% { transform: scale(1.5); opacity: 0; }
+        }
+
+        .mat-btn {
+            transition: all 0.3s ease;
+            opacity: 0.5;
+        }
+        .mat-btn:hover {
+            opacity: 1;
+            transform: translateX(10px);
+        }
+
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: #000; }
+        ::-webkit-scrollbar-thumb { background: var(--accent-gold); }
+    </style>
+</head>
+<body>
+
+    <div class="grain-overlay"></div>
+    <div id="custom-cursor"></div>
+    <div id="canvas-container"></div>
+
+    <a href="https://wa.me/9123493718" target="_blank" class="whatsapp-float cursor-pointer group" aria-label="Chat on WhatsApp">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512">
+            <path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-5.5-2.8-23.2-8.5-44.2-27.1-16.4-14.6-27.4-32.7-30.6-38.2-3.2-5.6-.3-8.6 2.4-11.3 2.5-2.4 5.5-6.5 8.3-9.7 2.8-3.3 3.7-5.5 5.5-9.2 1.8-3.7 .9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 13.2 5.8 23.5 9.2 31.5 11.8 13.3 4.2 25.4 3.6 35 2.2 10.7-1.5 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/>
+        </svg>
+    </a>
+
+    <div id="ui-layer" class="fixed inset-0 pointer-events-none z-[100]">
+        <nav class="px-10 py-10 md:px-16 md:py-12 flex justify-between items-center pointer-events-auto">
+            <div class="group cursor-pointer flex items-center" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+                <img src="iron.png" alt="IRONBRAND Logo" class="w-32 md:w-44 h-auto object-contain transition-all duration-700 group-hover:scale-105 group-hover:drop-shadow-[0_0_25px_rgba(197,163,88,0.4)]">
+            </div>
+            <div class="flex gap-10 md:gap-20 items-center">
+                <a href="#video-anchor" class="nav-link">Motion</a>
+                <a href="#studio-section" class="nav-link">Atelier</a>
+                <a href="#gallery-container" class="nav-link">Archive</a>
+            </div>
+        </nav>
+
+        <div id="studio-controls" class="absolute right-12 top-1/2 -translate-y-1/2 w-80 studio-card p-10 opacity-0 translate-x-12 transition-all duration-1000 pointer-events-auto">
+            <h3 class="luxury-serif text-2xl italic mb-10 text-[#c5a358]">Configuration</h3>
+            <div class="mb-12">
+                <label class="text-[9px] font-bold uppercase tracking-[0.3em] block mb-6 opacity-30">Surface Species</label>
+                <div class="space-y-4">
+                    <button onclick="updateMaterial('oak')" class="mat-btn flex items-center gap-4 group w-full text-left">
+                        <span class="w-8 h-px bg-white/10 transition-all group-hover:w-12 group-hover:bg-[#c5a358]"></span>
+                        <span class="luxury-serif text-lg font-light group-hover:text-white">Honey Oak</span>
+                    </button>
+                    <button onclick="updateMaterial('walnut')" class="mat-btn flex items-center gap-4 group w-full text-left">
+                        <span class="w-8 h-px bg-white/10 transition-all group-hover:w-12 group-hover:bg-[#c5a358]"></span>
+                        <span class="luxury-serif text-lg font-light group-hover:text-white">Black Walnut</span>
+                    </button>
+                    <button onclick="updateMaterial('ebony')" class="mat-btn flex items-center gap-4 group w-full text-left">
+                        <span class="w-8 h-px bg-white/10 transition-all group-hover:w-12 group-hover:bg-[#c5a358]"></span>
+                        <span class="luxury-serif text-lg font-light group-hover:text-white">Pure Ebony</span>
+                    </button>
+                </div>
+            </div>
+            <button class="w-full py-5 bg-white text-black text-[10px] font-bold tracking-[0.4em] uppercase hover:bg-[#c5a358] transition-colors">Generate Specs</button>
+        </div>
+    </div>
+
+    <main>
+        <section class="section">
+            <div class="text-center z-10">
+                <h1 class="luxury-serif text-[10rem] md:text-[13rem] font-light leading-none mb-4 opacity-0 translate-y-10" id="hero-title">
+                    The Threshold
+                </h1>
+                <p class="text-[10px] uppercase tracking-[1.2em] opacity-40 mb-16" id="hero-subtitle">Engineering the Sublime</p>
+                <button class="cta-button" onclick="gsap.to(window, {scrollTo: '#video-anchor', duration: 1.5, ease: 'power3.inOut'})">Experience Motion</button>
+            </div>
+        </section>
+
+        <div id="video-anchor"></div>
+        <section class="video-reveal-container">
+            <!-- Text content moved to be explicitly above the video -->
+            <div class="video-content-overlay">
+                <span class="text-[9px] uppercase tracking-[1.2em] text-[#c5a358] block mb-6">Cinematic Narrative</span>
+                <h2 class="luxury-serif text-5xl md:text-7xl font-light text-white italic">Silence in Strength</h2>
+            </div>
+            
+            <div class="video-placeholder" id="main-video-box">
+                <video autoplay muted loop playsinline>
+                    <source src="wooed.mp4" type="video/mp4">
+                </video>
+            </div>
+        </section>
+
+        <section class="section" id="core-section">
+            <div class="max-w-7xl w-full grid grid-cols-1 md:grid-cols-2 gap-32 px-12">
+                <div class="space-y-48">
+                    <div class="reveal-content">
+                        <span class="text-[9px] tracking-[0.6em] text-[#c5a358] uppercase block mb-8 italic">The Philosophy</span>
+                        <h2 class="luxury-serif text-8xl font-light mb-10 leading-[0.9]">Architectural <br/>Soul</h2>
+                        <p class="luxury-serif text-2xl font-light italic text-zinc-400 leading-relaxed max-w-md">"A portal is not an object; it is a transition. We craft the physical moment where your world begins."</p>
+                    </div>
+                </div>
+                <div class="flex flex-col justify-center items-end text-right">
+                    <div class="h-px w-32 bg-[#c5a358] mb-12"></div>
+                    <p class="luxury-serif text-5xl font-light text-white italic leading-tight max-w-sm">Crafted with precision, finished by hand, designed for eternity.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="studio-section">
+            <div class="absolute left-20 top-1/2 -translate-y-1/2 pointer-events-none">
+                <span class="text-[10px] tracking-[1em] text-[#c5a358] block mb-4 uppercase">Atelier</span>
+                <h2 class="luxury-serif text-[10vw] font-light opacity-5 leading-none">Curation</h2>
+            </div>
+        </section>
+
+        <div id="gallery-container" class="bg-[#080808] py-32 relative z-10">
+            <div class="max-w-7xl mx-auto px-12">
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-16 items-center">
+                    <div class="md:col-span-6 lg:col-span-5">
+                        <div class="gallery-video-wrapper group">
+                            <video autoplay muted loop playsinline class="grayscale group-hover:grayscale-0 transition-all duration-1000 scale-[1.01]">
+                                <source src="doorty.mp4" type="video/mp4">
+                            </video>
+                            <div class="absolute inset-0 bg-black/40 group-hover:bg-transparent transition-all duration-700"></div>
+                            <div class="absolute inset-4 border border-white/5 pointer-events-none"></div>
+                        </div>
+                    </div>
+                    <div class="md:col-span-6 lg:col-start-8 lg:col-span-5 flex flex-col justify-center">
+                        <span class="text-[9px] uppercase tracking-[0.6em] text-[#c5a358] mb-8 block font-semibold">Legacy Archive No. 01</span>
+                        <h2 class="luxury-serif text-6xl md:text-8xl mb-12 leading-[0.85] font-light">Monolith <br/>Obsidian</h2>
+                        <div class="space-y-8 max-w-sm">
+                            <p class="luxury-serif text-2xl italic text-zinc-400 leading-relaxed">The pinnacle of structural minimalism. A vertical transition engineered from black-stained walnut and industrial-grade obsidian iron.</p>
+                            <div class="h-px w-16 bg-[#c5a358]/30"></div>
+                            <p class="text-[10px] uppercase tracking-[0.3em] text-zinc-600">Captured in 1080p Cinematic Vertical Ratio</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer class="section bg-black relative z-10">
+            <div class="text-center max-w-5xl">
+                <h2 class="luxury-serif text-8xl md:text-9xl mb-24 font-light leading-tight">Begin your <br/>curation.</h2>
+                <div class="flex flex-col md:flex-row gap-12 justify-center items-center pointer-events-auto">
+                    <button class="cta-button">Private Inquiry</button>
+                    <a href="#" class="luxury-serif text-lg italic text-zinc-500 hover:text-[#c5a358] transition-colors border-b border-white/5 pb-2">View Technical Journal</a>
+                </div>
+                <div class="mt-64 pt-16 border-t border-white/5 grid grid-cols-1 md:grid-cols-3 w-full text-[9px] uppercase tracking-[0.4em] text-zinc-600 gap-8">
+                    <div class="md:text-left">© 2026 Ironbrand Structural Arts</div>
+                    <div class="md:text-center flex justify-center gap-12">
+                        <a href="#" class="hover:text-white transition-colors">Instagram</a>
+                        <a href="#" class="hover:text-white transition-colors">LinkedIn</a>
+                    </div>
+                    <div class="md:text-right">Aperture No. 804</div>
+                </div>
+            </div>
+        </footer>
+    </main>
+
+    <script>
+        gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
+
+        const cursor = document.getElementById('custom-cursor');
+        document.addEventListener('mousemove', (e) => {
+            gsap.to(cursor, { x: e.clientX, y: e.clientY, duration: 0.1 });
+        });
+
+        document.querySelectorAll('a, button, .cursor-pointer').forEach(el => {
+            el.addEventListener('mouseenter', () => document.body.classList.add('cursor-hover'));
+            el.addEventListener('mouseleave', () => document.body.classList.remove('cursor-hover'));
+        });
+
+        let scene, camera, renderer, doorGroup, mainDoor, handle, woodTexture;
+        const materials = {
+            oak: { color: '#ffffff', roughness: 0.7 },
+            walnut: { color: '#4a3728', roughness: 0.6 },
+            ebony: { color: '#1a1a1a', roughness: 0.4 }
+        };
+
+        function init3D() {
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(35, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.z = 15;
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.9);
+            scene.add(ambientLight);
+
+            const softDirectional = new THREE.DirectionalLight(0xffffff, 0.5);
+            softDirectional.position.set(5, 5, 5);
+            scene.add(softDirectional);
+
+            const loader = new THREE.TextureLoader();
+            woodTexture = loader.load('woody.png', (txt) => {
+                txt.wrapS = THREE.RepeatWrapping;
+                txt.wrapT = THREE.RepeatWrapping;
+                txt.repeat.set(1, 1);
+            });
+
+            doorGroup = new THREE.Group();
+            const doorMaterial = new THREE.MeshStandardMaterial({ 
+                map: woodTexture,
+                color: materials.oak.color, 
+                roughness: materials.oak.roughness,
+                metalness: 0.05
+            });
+
+            mainDoor = new THREE.Mesh(new THREE.BoxGeometry(3.2, 6.2, 0.2), doorMaterial);
+            handle = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.04, 0.04, 2.5, 32),
+                new THREE.MeshStandardMaterial({ color: '#c5a358', metalness: 0.9, roughness: 0.1 })
+            );
+            handle.position.set(1.3, 0, 0.2);
+            
+            doorGroup.add(mainDoor, handle);
+            scene.add(doorGroup);
+            
+            animate();
+            setupScrollAnims();
+        }
+
+        function setupScrollAnims() {
+            gsap.to("#hero-title", { opacity: 1, y: 0, duration: 2, ease: "power4.out" });
+
+            gsap.to("#main-video-box", {
+                width: "100%",
+                height: "100vh",
+                scrollTrigger: {
+                    trigger: ".video-reveal-container",
+                    start: "top bottom",
+                    end: "top 10%",
+                    scrub: 1
+                }
+            });
+
+            const tl = gsap.timeline({
+                scrollTrigger: {
+                    trigger: "main",
+                    start: "top top",
+                    end: "bottom bottom",
+                    scrub: 1.5
+                }
+            });
+
+            tl.to(doorGroup.position, { x: 5, z: -5, duration: 2 })
+              .to(doorGroup.rotation, { y: Math.PI/2.5, duration: 2 }, "-=2")
+              .to(doorGroup.position, { x: -4, y: 0, z: 2, duration: 2 })
+              .to(doorGroup.rotation, { y: -Math.PI/4, duration: 2 }, "-=2")
+              .to("#studio-controls", { opacity: 1, x: 0, duration: 0.5 });
+            
+            gsap.from(".gallery-video-wrapper", {
+                opacity: 0,
+                y: 50,
+                duration: 1.5,
+                scrollTrigger: {
+                    trigger: "#gallery-container",
+                    start: "top 80%"
+                }
+            });
+        }
+
+        function updateMaterial(type) {
+            gsap.to(mainDoor.material.color, { 
+                r: new THREE.Color(materials[type].color).r,
+                g: new THREE.Color(materials[type].color).g,
+                b: new THREE.Color(materials[type].color).b,
+                duration: 1.2,
+                ease: "power2.inOut"
+            });
+            gsap.to(mainDoor.material, { roughness: materials[type].roughness, duration: 1.2 });
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            if(doorGroup) doorGroup.position.y = Math.sin(Date.now() * 0.001) * 0.05;
+            renderer.render(scene, camera);
+        }
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        window.onload = init3D;
+    </script>
+</body>
+</html>
